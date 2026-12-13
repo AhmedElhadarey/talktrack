@@ -5,7 +5,7 @@
 **Narrated slide walkthroughs for coding agents, voiced on your machine.**
 Your agent writes slides and narration in Markdown; talktrack voices them locally and hands back a link that starts playing while the rest is still being written.
 
-[![Version](https://img.shields.io/badge/version-0.1.8-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.2.0-blue)](CHANGELOG.md)
 [![Python](https://img.shields.io/badge/python-%E2%89%A53.12-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
@@ -17,7 +17,7 @@ Your agent writes slides and narration in Markdown; talktrack voices them locall
 
 ## 📖 Overview
 
-Ask your agent to walk you through a pull request, a module or a concept, or to explain an article, a PDF, an image or an idea. It writes slides and narration in Markdown; talktrack voices them locally with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) and hands back a link that starts playing in about a second, while the rest is still being written. A pointer follows the narration through code, diagrams and lists, word by word.
+Ask your agent to walk you through a pull request, a module or a concept, or to explain an article, a PDF, an image or an idea. It writes slides and narration in Markdown; talktrack voices them locally with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (English) or [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) (Egyptian Arabic, Apple silicon) and hands back a link that starts playing in about a second, while the rest is still being written. A pointer follows the narration through code, diagrams and lists, word by word.
 
 ![Three moments from gallery walkthroughs: code changing from one version to the next, a dot travelling along a diagram's edges, and the pointer stepping through a bar chart as the narration names each bar](docs/media/demo.gif)
 
@@ -72,7 +72,7 @@ graph TB
     SV --> ST["Store and sessions"]
     ST --> BL["Builder: parser, sources, cues, checks"]
     ST --> NR["Narrator: speech queue and audio cache"]
-    NR --> BK["Kokoro on MLX or ONNX"]
+    NR --> BK["Kokoro on MLX or ONNX; VoxCPM2 for Arabic"]
     ST --> EV["SSE: changed slides"]
     ST --> EX["Exports: HTML page, folder, MP4"]
   end
@@ -94,7 +94,7 @@ graph TB
 3. **Built as it arrives.** Each `add_slides` chunk goes through the incremental Markdown parser (`format.py`). The builder (`build.py`) turns blocks into slides, reads code from disk or git (`sources.py`), resolves and infers cues (`cues.py`) and records findings (`checks.py`), which go back on the same call.
 4. **Voiced in the background.** Every narration paragraph becomes a speech job. `pronounce.py` rewrites code and units into speakable text. One worker thread voices jobs in order of their position in the walkthrough, and the audio is cached by a hash of model, voice, speed and spoken text. The player waits with a notice if it ever catches up with the writer.
 5. **Live updates.** The SSE route coalesces changes for 50 ms and sends only the changed slides plus the slide order.
-6. **Timed to the word.** Kokoro reports when each word is spoken. Each cue in the narration, a Markdown link like `[the retry limit](#L48)`, fires 0.3 s before its first word so the pointer lands as the word is heard.
+6. **Timed to the word.** Kokoro reports when each word is spoken; for Arabic, word timings come from the pauses in the audio. Each cue in the narration, a Markdown link like `[the retry limit](#L48)`, fires 0.3 s before its first word so the pointer lands as the word is heard.
 7. **Checked.** `finish_walkthrough` draws every slide in headless Chromium (fetched on first need, below). The open player also posts its own findings (layout, render and audio errors) back to the daemon; they reach the agent marked as untrusted.
 
 The module-by-module description, the player's ES modules, capture and single-page export are in [docs/architecture.md](docs/architecture.md).
@@ -175,7 +175,7 @@ The browser that draws slides comes with the first need for it: the first `finis
 
 ```zsh
 uvx --from git+https://github.com/AhmedElhadarey/talktrack@v0.2.0 playwright install chromium-headless-shell
-uvx --from git+https://github.com/AhmedElhadarey/talktrack@v0.2.0 playwright install --with-deps chromium-headless-shell-headless-shell   # Linux, as root: also the system libraries
+uvx --from git+https://github.com/AhmedElhadarey/talktrack@v0.2.0 playwright install --with-deps chromium-headless-shell   # Linux, as root: also the system libraries
 ```
 
 Installs made with `talktrack[video]` keep working; the extra is empty now.
@@ -599,6 +599,8 @@ talktrack/
 │   ├── export.py             # HTML page and static folder exports
 │   ├── video.py              # MP4 export
 │   ├── capture.py            # drives the player in headless Chromium for frames and posters
+│   ├── browser.py            # fetches Playwright's headless Chromium on first need, once, under a lock
+│   ├── resources.py          # RAM, free memory and CPUs; the memory budget for export workers and speech
 │   ├── doctor.py, prune.py   # the setup check; cleanup of old walkthroughs and audio
 │   ├── model.py              # the walkthrough document model and format version
 │   ├── themes.py, icons.py, mermaid.py   # themes, bundled Lucide icons, Mermaid parsing for cues
@@ -628,7 +630,7 @@ talktrack/
 The repository is also a GitHub Action: it voices a walkthrough's Markdown on the runner, with no API key, and posts the outline, the transcript and a download link on the pull request.
 
 ```yaml
-- uses: AhmedElhadarey/talktrack@v0.1.7
+- uses: AhmedElhadarey/talktrack@v0.2.0
   with:
     markdown: .talktrack/pr.md
 ```
@@ -682,11 +684,11 @@ CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs four jobs: Linu
 
 ## 📊 Status & Limitations
 
-**Current status:** version 0.1.8, marked beta (`Development Status :: 4 - Beta`). Installs come from GitHub tags; the PyPI release is not yet published. Progress against the 1.0 launch criteria is in [ROADMAP.md](ROADMAP.md).
+**Current status:** version 0.2.0, marked beta (`Development Status :: 4 - Beta`). Installs come from GitHub tags; the PyPI release is not yet published. `main` also carries the unreleased 0.2.1 changes listed in [CHANGELOG.md](CHANGELOG.md): playlists, the `explain`, `feature`, `course` and `bug` prompts, Egyptian Arabic narration and the memory budget. Progress against the 1.0 launch criteria is in [ROADMAP.md](ROADMAP.md).
 
 | | Item |
 |:--:|:--|
-| 🟡 | **English only.** Kokoro's other languages are on the [roadmap](ROADMAP.md). |
+| 🟡 | **Two languages.** English everywhere; Egyptian Arabic only on Apple silicon, with 4 GB of free memory to load its model. Kokoro's other languages are on the [roadmap](ROADMAP.md). |
 | 🟡 | **The browser downloads on first use.** Chromium (about 100 MB) is fetched at the first slide check, poster or MP4 export, so that run needs the network; offline, or with `TALKTRACK_AUTO_BROWSER=0`, those features stay off until you install it. |
 | 🟡 | **Windows is untested.** Best effort; reports welcome. |
 | 🟡 | **Action on forks.** Pull requests from forks get a read-only token, so the comment step fails there; see [docs/github-action.md](docs/github-action.md). |
