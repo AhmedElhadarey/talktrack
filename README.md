@@ -3,13 +3,17 @@
 # 🎙️ talktrack
 
 **Narrated slide walkthroughs for coding agents, voiced on your machine.**
-Your agent writes slides and narration in Markdown; talktrack voices them locally and hands back a link that starts playing while the rest is still being written.
+Your agent writes slides and narration in Markdown. talktrack voices them locally and hands back a link that starts playing while the rest is still being written.
 
 [![Version](https://img.shields.io/badge/version-0.2.0-blue)](CHANGELOG.md)
+[![Status](https://img.shields.io/badge/status-beta-orange)](#-status--limitations)
 [![Python](https://img.shields.io/badge/python-%E2%89%A53.12-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![MCP](https://img.shields.io/badge/MCP-10%20tools%20·%208%20prompts-6E56CF)](#-mcp-tools-prompts-and-resources)
+[![Voices](https://img.shields.io/badge/voices-English%20·%20Egyptian%20Arabic-0E7C86)](#-main-flows)
+[![Local](https://img.shields.io/badge/speech-on--device-2EA44F)](#-privacy-and-security)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-[Overview](#-overview) · [Architecture](#-architecture) · [Quick start](#-quick-start) · [Install per client](#-install-per-client) · [Format](#-the-format) · [Commands](#-commands) · [Limitations](#-status--limitations)
+[Overview](#-overview) · [Features](#-features) · [Architecture](#-architecture) · [Main flows](#-main-flows) · [Quick start](#-quick-start) · [Tools and prompts](#-mcp-tools-prompts-and-resources) · [Status](#-status--limitations)
 
 </div>
 
@@ -17,7 +21,10 @@ Your agent writes slides and narration in Markdown; talktrack voices them locall
 
 ## 📖 Overview
 
-Ask your agent to walk you through a pull request, a module or a concept, or to explain an article, a PDF, an image or an idea. It writes slides and narration in Markdown; talktrack voices them locally with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (English) or [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) (Egyptian Arabic, Apple silicon) and hands back a link that starts playing in about a second, while the rest is still being written. A pointer follows the narration through code, diagrams and lists, word by word.
+**talktrack** lets you ask your agent to walk you through a pull request, a module or a concept, or to explain an article, a PDF, an image or an idea. The agent writes slides and narration in Markdown. talktrack voices them on your machine with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (English) or [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) (Egyptian Arabic, Apple silicon) and hands back a link that starts playing in about a second. A pointer follows the narration through code, diagrams and lists, word by word.
+
+> [!NOTE]
+> **A fork of showntell.** talktrack started as Rahim Nathwani's showntell (MIT) and was forked and renamed in 0.2.0 on 28 Oct 2026. Everything added since then is listed under [Added since the fork](#added-since-the-fork); the rest came with showntell. Changelog entries before 0.2.0 keep the old name.
 
 ![Three moments from gallery walkthroughs: code changing from one version to the next, a dot travelling along a diagram's edges, and the pointer stepping through a bar chart as the narration names each bar](docs/media/demo.gif)
 
@@ -25,13 +32,16 @@ Ask your agent to walk you through a pull request, a module or a concept, or to 
 
 ### Highlights
 
-- **Local:** speech runs on your Mac or PC. No API keys, no hosted service, no telemetry. Code never leaves your machine except to the model you already use.
-- **Fast:** the link is playable about 0.3 s after the agent sends its opening, so you start watching while the agent keeps writing.
-- **Grounded:** code slides are read straight from your files and git history, with real line numbers. The agent never retypes code, and the pointer lands on the right line.
-- **Explains anything:** paste notes or an idea, or give an article link, a PDF or an image, and the `explain` prompt turns it into a walkthrough for the audience you name, such as "a grade-10 student". `read_source` gives the agent the source word for word, not a summary; a long document becomes a course.
-- **Egyptian Arabic:** two designed Egyptian voices, `ar_eg_female` and `ar_eg_male`, on Apple silicon. The slides lay out right to left, and the reply names words whose reading depends on their meaning (مهمة: a task or important) so the agent adds the harakat. When you say a word sounds wrong, `add_pronunciation` fixes it in every walkthrough after.
-- **Checked:** every call returns coded findings to the agent: a cue pointing at a missing line, code too big for the frame, narration that reads the screen aloud, a slide that holds still too long, and, from the player, diagrams that failed to render or text shrunk too small to read. `finish_walkthrough` draws every slide in headless Chromium to find them. The agent can also look at pictures of its slides with `preview_slides`.
-- **Shareable:** export a walkthrough as one HTML file that plays offline (send it in Slack or by email), a static folder with captions, or an MP4; embed it with `<talktrack-player>`, link to a range of slides, or present it yourself with speaker notes. An agent in a sandbox or behind WhatsApp sends you the MP4 itself.
+- **🏠 Local** — speech runs on your Mac or PC. No API keys, no hosted service, no telemetry.
+- **⚡ Fast** — the link plays about 0.3 s after the agent sends its opening, while the agent keeps writing.
+- **📌 Grounded** — code slides are read from your files and git history with real line numbers, so the pointer lands on the right line.
+- **📚 Courses and playlists** — several walkthroughs joined into one page and one link, with a table of contents.
+- **🧭 Ready-made prompts** — `feature`, `bug`, `course`, `review` against a spec, `explain` and more, each pitched at the `audience` you name.
+- **📰 Explains anything** — an article link, a PDF, an image or pasted notes, read word for word by `read_source`.
+- **🇪🇬 Egyptian Arabic** — two designed voices, right-to-left slides and a word list you can correct with `add_pronunciation`.
+- **✅ Checked** — every call returns coded findings, and `finish_walkthrough` draws every slide in headless Chromium.
+- **📤 Shareable** — one offline HTML file, a static folder, an MP4 sized for WhatsApp, an embeddable `<talktrack-player>`, or a GitHub Action comment.
+- **🧠 Fits the machine** — export and speech budget RAM and CPUs, so an 8 to 16 GB Mac doesn't swap.
 
 How it compares with a screen recording, a written PR description and a rendered MP4 explainer, including where those win: [docs/comparison.md](docs/comparison.md).
 
@@ -39,15 +49,17 @@ How it compares with a screen recording, a written PR description and a rendered
 
 ## 📑 Table of Contents
 
+- [Features](#-features)
 - [Architecture](#-architecture)
-  - [Architecture diagram: the tool stack](#architecture-diagram-the-tool-stack)
+- [Stack](#-stack)
+- [Main Flows](#-main-flows)
 - [Quick Start](#-quick-start)
 - [Install per Client](#-install-per-client)
-- [The Format](#-the-format)
+- [The Format](#️-the-format)
 - [MCP Tools, Prompts and Resources](#-mcp-tools-prompts-and-resources)
-- [Commands](#-commands)
-- [The Player](#-the-player)
-- [Configuration](#-configuration)
+- [Commands](#️-commands)
+- [The Player](#️-the-player)
+- [Configuration](#️-configuration)
 - [Privacy and Security](#-privacy-and-security)
 - [Project Structure](#-project-structure)
 - [In Pull Requests (GitHub Action)](#-in-pull-requests-github-action)
@@ -57,6 +69,46 @@ How it compares with a screen recording, a written PR description and a rendered
 - [Documentation](#-documentation)
 - [Contributing](#-contributing)
 - [License](#-license)
+
+---
+
+## ✨ Features
+
+### Added since the fork
+
+Everything here is on `main`. 0.2.0 is tagged; the rest ships in 0.2.1 ([CHANGELOG.md](CHANGELOG.md)).
+
+| | Feature | What you get | How to use it | Version |
+|:--:|:--|:--|:--|:--:|
+| 🏷 | **Renamed to talktrack** | package, command, `<talktrack-player>`, plugin, Gemini extension and Action under one name; settings are `TALKTRACK_*` | install from `AhmedElhadarey/talktrack` | 0.2.0 |
+| 📚 | **Playlists** | finished walkthroughs joined in order: a page at `/p/<id>/` with a table of contents that plays on to the next entry; `?n=2` opens entry 2 | `create_playlist`; `talktrack export PLAYLIST out.html` for one offline file | 0.2.1 |
+| 🧭 | **`feature` prompt** | how one feature works: where it is triggered, one real path through the files in the order it runs, edge cases and where to change it | `/mcp__talktrack__feature how login works` | 0.2.1 |
+| 🎓 | **`course` prompt** | 3 to 6 parts in dependency order, each a 1 to 3 minute walkthrough ending in a quiz, joined in a playlist (MP4s in order in file mode) | `course` with a `subject` | 0.2.1 |
+| 🐞 | **`bug` prompt** | symptom, cause with evidence, the fix as a diff, proof it works, prevention; marks a cause verified or suspected when no fix exists yet | `bug` with a commit, range, PR, issue or symptom | 0.2.1 |
+| 📋 | **Review against a spec** | each requirement met, partly met or missing, and anything done that was not asked | `review` with `spec` (issue or PR, ticket text or a file) | 0.2.1 |
+| 🎯 | **Audience on every prompt** | depth and vocabulary tailored: impact and risk first for managers, more context for newcomers | any prompt's `audience`, such as `product manager` | 0.2.1 |
+| 📰 | **Explain anything** | pasted text, an article link, a PDF or an image turned into a walkthrough with a quiz; past about 20 pages or 10,000 words it becomes a course | `explain` prompt and the `read_source` tool | 0.2.1 |
+| 🇪🇬 | **Egyptian Arabic narration** | `ar_eg_female` and `ar_eg_male` on VoxCPM2, right-to-left slides, an Arabic word list and `arabic_reading` findings | `voice` `ar_eg_female` or `ar_eg_male` | 0.2.1 |
+| 🗣 | **`add_pronunciation` tool** | saves how a word is read for every walkthrough after, and voices the current one's narration with that word again | ask the agent, or edit `lexicon.txt` | 0.2.1 |
+| 🧠 | **Generating fits the machine** | export workers, encoder threads and speech memory sized from RAM, free memory and CPUs | automatic; `TALKTRACK_MAX_MEMORY`, `--workers` and `TALKTRACK_THREADS` override; `doctor` shows it | 0.2.1 |
+| 🌐 | **Chromium on first need** | slide checks, posters, `preview_slides` and MP4 export work from the base install; the browser downloads once | automatic; `TALKTRACK_AUTO_BROWSER=0` turns it off | 0.2.1 |
+| 🧪 | **TestPyPI rehearsals** | a release can go to TestPyPI first, each index with its own trusted publisher | run `release.yml` by hand on a tag | 0.2.1 |
+
+### From showntell
+
+What came with the fork, by area. Full history in [CHANGELOG.md](CHANGELOG.md) (0.1.0 to 0.1.8).
+
+| Area | Features |
+|:--|:--|
+| **✍️ Format** | Markdown slides: code from disk with `file=` and `lines=`, diffs from git, code that evolves in `step` blocks, long code with `scroll`, Mermaid, KaTeX, SVG drawings (moving and hand-drawn), draw.io files, tables, cards, timelines, quizzes, charts, stats, terminals, file trees, chats, images, chapters, `.side`/`.pair`/`.full` layouts, Lucide icons, seven themes, three frames |
+| **🤖 Agent tools** | `start_walkthrough` (playable from the opening), `add_slides`, `revise_slide`, `finish_walkthrough`, `export_walkthrough`, `list_walkthroughs`, `preview_slides`; `diff`, `review`, `file` and `topic` prompts; coded findings on every call; cues inferred when narration has none |
+| **🔊 Speech** | Kokoro-82M on MLX (Apple silicon) or ONNX (any CPU), 27 English voices, word timings; code, units and several hundred technical terms pronounced properly; fallback from MLX to ONNX; a bounded MLX memory cache |
+| **▶️ Player** | live per-slide updates, a pointer timed to the word with circle, underline, arrow, highlight and zoom styles, dots along diagram edges, captions, transcript, chapters, seeking, ranges, presenting with notes, keyboard control, screen-reader support, reduced motion, phone layout |
+| **📤 Export** | one offline HTML page, a static folder with WebVTT captions, MP4 with `--max-mb`, posters, descriptions and `og:` tags, `--deliver file` for agents in a sandbox or chat app |
+| **🔌 Install paths** | Claude Code plugin marketplace, Gemini CLI extension, one pinned version stamped everywhere by `scripts/sync_version.py` |
+| **⚙️ Daemon and CLI** | one shared daemon, replaced when idle on upgrade; `doctor`, `play`, `export`, `list`, `prune`, `stop`, macOS `autostart` |
+| **🔁 CI** | the repository as a GitHub Action that voices a walkthrough and keeps one PR comment up to date |
+| **🔒 Security** | Host and Origin checks, JSON-only POSTs, 128-bit ids with separate write keys, access tokens beyond localhost, files kept inside the project |
 
 ---
 
@@ -99,41 +151,55 @@ graph TB
 
 The module-by-module description, the player's ES modules, capture and single-page export are in [docs/architecture.md](docs/architecture.md).
 
-### Architecture diagram: the tool stack
+**Who calls whom.**
 
-What talktrack is built on, from the agent down to the hardware. Everything outside the dashed box ships today; the dashed box is a planned Arabic voice that is not in talktrack yet.
+| Caller | Direction | What passes |
+|--------|-----------|-------------|
+| 🤖 Agent over stdio | In, through `talktrack mcp` | MCP tools, prompts and resources, forwarded to the daemon's RPC route with the lockfile token |
+| 🔌 HTTP MCP client | In, at `/mcp` | the same tools, without the shim |
+| 🖥 Player | Both | `data.json`, audio and SSE out; the player's own findings back in, marked untrusted |
+| 🌐 Public web page | Out, from `read_source` only | one GET to a checked public address, every redirect checked again |
+| 🤗 Hugging Face, GitHub releases | Out, first run only | voice models from Hugging Face, the spaCy English model from GitHub, then cached |
+| 🎭 Playwright CDN | Out, first need only | headless Chromium, about 100 MB, once |
+
+---
+
+## 🧰 Stack
+
+What talktrack is built on, from the agent down to the hardware.
 
 ```mermaid
 graph TB
-  AG["MCP client: Claude Code, Codex, Gemini CLI, Pi"]
+  AG["🤖 MCP client: Claude Code, Codex, Gemini CLI, Pi"]
   subgraph daemon ["talktrack daemon"]
     MCP["mcp Python SDK: stdio and HTTP"] --> UV["uvicorn: HTTP, SSE, player files"]
-    subgraph speech ["Speech"]
+    UV --> RD["read_source: httpx and pypdf"]
+    subgraph speech ["🔊 Speech"]
       PR["pronounce.py and num2words: code, units, numbers as words"] --> G2P["misaki G2P and spaCy en_core_web_sm"]
-      G2P --> KK["Kokoro-82M voice model"]
+      G2P --> KK["Kokoro-82M: English"]
+      AR["ar_words.txt and lexicon: Arabic readings"] --> VX["VoxCPM2 4-bit: Egyptian Arabic"]
       HF["huggingface-hub: first-run download"] -.-> KK
+      HF -.-> VX
       KK --> MA["mlx-audio 0.5.9"]
+      VX --> MA
       MA --> MLX["MLX on the Apple silicon GPU"]
       KK --> ORT["ONNX Runtime on the CPU: Linux, Intel Mac"]
     end
-    subgraph render ["Checks, posters, video"]
+    subgraph render ["🎬 Checks, posters, video"]
       PW["Playwright"] --> CH["headless Chromium, fetched on first need"]
       CH --> FF["FFmpeg: H.264 and AAC MP4"]
     end
+    RB["resources.py: RAM, free memory, CPUs"] -.-> MA
+    RB -.-> PW
   end
-  subgraph browser ["Player in your browser"]
+  subgraph browser ["🖥 Player in your browser"]
     PL["player ES modules"] --> VEN["Mermaid, KaTeX, highlight.js, Rough.js, draw.io viewer"]
-  end
-  subgraph arabic ["Arabic voice, planned"]
-    DI["diacritizer, under test"] --> VX["VoxCPM2 4-bit"]
-    VX --> WH["Whisper large-v3-turbo: word timings by alignment"]
   end
   AG --> MCP
   UV --> PR
+  UV --> AR
   UV --> PW
   UV --> PL
-  VX -.->|"same runtime"| MA
-  style arabic stroke-dasharray: 6 4
 ```
 
 | Layer | Tool | Why | License |
@@ -141,12 +207,106 @@ graph TB
 | Agent link | [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk), [uvicorn](https://github.com/encode/uvicorn) | tools, prompts and resources over stdio and HTTP; the player and live updates | MIT, BSD-3-Clause |
 | Speakable text | [misaki](https://github.com/hexgrad/misaki), [spaCy](https://github.com/explosion/spaCy) with [en_core_web_sm](https://github.com/explosion/spacy-models), [num2words](https://github.com/savoirfairelinux/num2words) | English phonemes, sentence parsing, numbers as words | Apache-2.0, MIT, LGPL |
 | Voice | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) via [mlx-community/Kokoro-82M-bf16](https://huggingface.co/mlx-community/Kokoro-82M-bf16) or [onnx-community/Kokoro-82M-v1.0-ONNX-timestamped](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped) | 27 English voices with word timings | Apache-2.0 |
+| Arabic voice | [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) via [mlx-community/VoxCPM2-4bit](https://huggingface.co/mlx-community/VoxCPM2-4bit) | two designed Egyptian voices on the same mlx-audio, loaded on first use; word timings from the audio's pauses | Apache-2.0 |
 | Runtime | [mlx-audio](https://github.com/Blaizzy/mlx-audio) on [MLX](https://github.com/ml-explore/mlx); [ONNX Runtime](https://github.com/microsoft/onnxruntime) | Apple silicon GPU; any CPU | MIT; MIT |
+| Sources to explain | [httpx](https://github.com/encode/httpx), [pypdf](https://github.com/py-pdf/pypdf) | web pages fetched from public addresses only; PDF outline and text page by page | BSD-3-Clause, BSD-3-Clause |
 | Rendering | [Playwright](https://github.com/microsoft/playwright-python), [FFmpeg](https://ffmpeg.org/) | slide checks, posters, MP4 export | Apache-2.0; LGPL/GPL, installed by you |
 | Player | [Mermaid](https://github.com/mermaid-js/mermaid), [KaTeX](https://github.com/KaTeX/KaTeX), [highlight.js](https://github.com/highlightjs/highlight.js), [Rough.js](https://github.com/rough-stuff/rough), [draw.io viewer](https://github.com/jgraph/drawio) | diagrams, formulas, code, sketches, draw.io files | MIT, MIT, BSD-3-Clause, MIT, Apache-2.0 |
-| Arabic voice | [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) via [mlx-community/VoxCPM2-4bit](https://huggingface.co/mlx-community/VoxCPM2-4bit) | two designed Egyptian voices on the same mlx-audio, loaded on first use; word timings from the audio's pauses | Apache-2.0 |
 
 Exact versions and licences of everything bundled are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+---
+
+## 🔄 Main Flows
+
+### A walkthrough, live
+
+The link plays from the opening, so you watch while the agent writes.
+
+```mermaid
+sequenceDiagram
+    participant A as 🤖 Agent
+    participant S as 🔌 talktrack mcp
+    participant D as 🎙️ Daemon
+    participant P as 🖥 Player
+
+    A->>S: start_walkthrough (title slide and opening)
+    S->>D: RPC with the lockfile token
+    D-->>A: Link, about 0.3 s later
+    A-->>P: You open the link
+    loop One to three slides per call
+        A->>D: add_slides (Markdown)
+        D->>D: Parse, read code from disk, resolve cues, voice in the background
+        D-->>A: Findings for these slides
+        D-->>P: SSE: changed slides only
+    end
+    A->>D: finish_walkthrough
+    D->>D: Draw every slide in headless Chromium
+    D-->>A: Layout and render findings
+    A->>D: revise_slide for each one named
+    D-->>A: Link that plays the changed slide
+```
+
+### Courses and playlists
+
+```mermaid
+flowchart LR
+    ask["🎓 course prompt<br/>or a long explain source"] --> plan["Plan 3 to 6 parts<br/>in dependency order"]
+    plan --> part["Each part: start, add slides,<br/>quiz, finish"]
+    part --> pl["📚 create_playlist<br/>finished walkthroughs only"]
+    pl --> page["/p/&lt;id&gt;/ with contents,<br/>plays on to the next entry"]
+    pl --> html["📄 export as one offline HTML"]
+    part -- "--deliver file" --> mp4["🎬 one MP4 per part, in order"]
+```
+
+### Explain anything
+
+```mermaid
+flowchart LR
+    src["📰 Article link · 📄 PDF · 🖼 Image · 📝 Notes"] --> rs["read_source"]
+    rs --> chk{"Link?"}
+    chk -- "yes" --> pub["Resolve once, check the address is public,<br/>connect to that address, re-check each redirect"]
+    chk -- "file" --> proj["Must be inside the project folder"]
+    pub --> wrap["Text returned word for word<br/>inside a &lt;source&gt; wrapper"]
+    proj --> wrap
+    wrap --> ex["explain prompt: big idea first,<br/>one idea per slide, a quiz"]
+    ex --> size{"Past ~20 pages<br/>or 10,000 words?"}
+    size -- "no" --> one["One walkthrough"]
+    size -- "yes" --> course["A course and a playlist"]
+```
+
+Video, audio, scanned PDFs and pages that need JavaScript are not read yet.
+
+### Egyptian Arabic narration
+
+```mermaid
+flowchart TD
+    v["🇪🇬 voice ar_eg_female or ar_eg_male"] --> mem{"4 GB free and a<br/>ceiling of at least 4.7 GB?"}
+    mem -- "No" --> refuse["Refuse to load, say how much is missing"]
+    mem -- "Yes" --> load["Load VoxCPM2 (2.3 GB download, once)"]
+    load --> words["Apply lexicon.txt and ar_words.txt,<br/>report arabic_reading words"]
+    words --> say["Voice a sentence at a time<br/>with the voice's clip as reference"]
+    say --> time["Word timings from the audio's pauses"]
+    time --> rtl["Right-to-left slides,<br/>code, maths and diagrams left to right"]
+    say -. "10 idle minutes" .-> unload["Unload the model"]
+    rtl -. "a word sounds wrong" .-> fix["add_pronunciation: saved,<br/>narration with that word voiced again"]
+```
+
+> [!IMPORTANT]
+> Arabic runs only on Apple silicon. On an 8 GB Mac, raise `TALKTRACK_MAX_MEMORY` to `5GB` so the 4.7 GB peak fits under the ceiling.
+
+### Generating fits the machine
+
+```mermaid
+flowchart LR
+    read["📏 RAM, free memory, CPUs<br/>sysctl, /proc/meminfo, cgroups"] --> bud["Budget: half the RAM,<br/>never under 2 GB free"]
+    bud --> w["MP4 export: up to 4 workers,<br/>about 0.7 GB each"]
+    w --> th["Each x264 encoder gets<br/>CPUs ÷ workers threads"]
+    bud --> mlx["MLX speech: 40% of the budget,<br/>at least 2 GB"]
+    bud --> onnx["ONNX: at most 2 threads<br/>under 8 GB RAM"]
+```
+
+`--workers`, `TALKTRACK_THREADS` and `TALKTRACK_MAX_MEMORY` override the result, and `talktrack doctor` shows it.
 
 ---
 
@@ -230,7 +390,9 @@ claude plugin marketplace add AhmedElhadarey/talktrack
 claude plugin install talktrack@talktrack
 ```
 
-Claude Code 2.1.275 or later does both in one step: `claude plugin install talktrack --marketplace AhmedElhadarey/talktrack`. Check it with `claude plugin list`. A new release arrives with `claude plugin marketplace update talktrack` and then `claude plugin update talktrack@talktrack`. Use the plugin or `claude mcp add`, not both, or Claude sees two copies of the tools.
+Claude Code 2.1.275 or later does both in one step: `claude plugin install talktrack --marketplace AhmedElhadarey/talktrack`. Check it with `claude plugin list`. A new release arrives with `claude plugin marketplace update talktrack` and then `claude plugin update talktrack@talktrack`. 
+> [!WARNING]
+> Use the plugin or `claude mcp add`, not both, or Claude sees two copies of the tools.
 
 ### Codex CLI
 
@@ -283,7 +445,7 @@ Recent Pi (checked with 1.3.0) has MCP built in.
    pi mcp add talktrack -- uvx --from git+https://github.com/AhmedElhadarey/talktrack@v0.2.0 talktrack mcp
    ```
 
-2. Check it with `pi mcp list`. It should say `talktrack: connected, 7 tools`.
+2. Check it with `pi mcp list`. It should say `talktrack: connected, 10 tools`.
 3. Start `pi` in your project and ask for a walkthrough.
 
 Older Pi without `pi mcp` needs the [pi-mcp-adapter](https://github.com/nicobailon/pi-mcp-adapter) extension instead. Run `pi install npm:pi-mcp-adapter`, then put this in `~/.config/mcp/mcp.json`:
@@ -368,7 +530,6 @@ A walkthrough is Markdown. Headings start slides, fenced blocks and lists are wh
 > Backoff in the HTTP client
 
 A failed request can be sent up to four times. Let's follow one.
-
 ## Giving up {#give-up .build}
 
 ```python file=src/http/retry.py lines=40-56
@@ -569,7 +730,7 @@ Voice models live in the Hugging Face cache (`~/.cache/huggingface`).
 - **Git:** only `git rev-parse` and `git cat-file` run, with fsmonitor disabled; diffs are computed in Python.
 - **Exports:** `export_walkthrough` writes only files ending in `.mp4` or `.html`, by default in the project folder.
 - **Serving to other devices:** a non-loopback address requires an access token, added to every link and kept in a cookie; MCP and RPC stay local-only.
-- **Downloads:** the only network traffic is the first-run model download (and the ONNX model, if MLX ever fails on Apple silicon).
+- **Network traffic:** the first-run model downloads (and the ONNX model, if MLX ever fails on Apple silicon), the VoxCPM2 model with the first Arabic narration, headless Chromium on first need, and the pages `read_source` is asked to fetch: public addresses only, the checked address is the one connected to, and every redirect is checked again.
 
 The threat model is in [SECURITY.md](SECURITY.md). Report vulnerabilities privately through GitHub's "Report a vulnerability", not in a public issue.
 
@@ -684,15 +845,17 @@ CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs four jobs: Linu
 
 ## 📊 Status & Limitations
 
-**Current status:** version 0.2.0, marked beta (`Development Status :: 4 - Beta`). Installs come from GitHub tags; the PyPI release is not yet published. `main` also carries the unreleased 0.2.1 changes listed in [CHANGELOG.md](CHANGELOG.md): playlists, the `explain`, `feature`, `course` and `bug` prompts, Egyptian Arabic narration and the memory budget. Progress against the 1.0 launch criteria is in [ROADMAP.md](ROADMAP.md).
+**Current status:** version 0.2.0, marked beta (`Development Status :: 4 - Beta`). Installs come from GitHub tags; the PyPI release is not yet published. `main` also carries the unreleased 0.2.1 changes listed under [Added since the fork](#added-since-the-fork). Progress against the 1.0 launch criteria is in [ROADMAP.md](ROADMAP.md).
 
-| | Item |
-|:--:|:--|
-| 🟡 | **Two languages.** English everywhere; Egyptian Arabic only on Apple silicon, with 4 GB of free memory to load its model. Kokoro's other languages are on the [roadmap](ROADMAP.md). |
-| 🟡 | **The browser downloads on first use.** Chromium (about 100 MB) is fetched at the first slide check, poster or MP4 export, so that run needs the network; offline, or with `TALKTRACK_AUTO_BROWSER=0`, those features stay off until you install it. |
-| 🟡 | **Windows is untested.** Best effort; reports welcome. |
-| 🟡 | **Action on forks.** Pull requests from forks get a read-only token, so the comment step fails there; see [docs/github-action.md](docs/github-action.md). |
-| 🔵 | **`autostart` is macOS only.** It uses launchd; elsewhere, use a systemd user unit. |
+| | Item | Current position |
+|:--:|:--|:--|
+| 🟡 | **Two languages** | English everywhere; Egyptian Arabic only on Apple silicon, with 4 GB of free memory to load its model. Kokoro's other languages are on the [roadmap](ROADMAP.md) |
+| 🟡 | **Arabic word list** | [`data/ar_words.txt`](src/talktrack/data/ar_words.txt) is a starting list waiting for a native speaker's review |
+| 🟡 | **Sources `read_source` can't read** | video, audio, scanned PDFs and pages that need JavaScript |
+| 🟡 | **The browser downloads on first use** | Chromium (about 100 MB) is fetched at the first slide check, poster or MP4 export, so that run needs the network; offline, or with `TALKTRACK_AUTO_BROWSER=0`, those features stay off until you install it |
+| 🟡 | **Windows is untested** | best effort; reports welcome |
+| 🟡 | **Action on forks** | pull requests from forks get a read-only token, so the comment step fails there; see [docs/github-action.md](docs/github-action.md) |
+| 🔵 | **`autostart` is macOS only** | it uses launchd; elsewhere, use a systemd user unit |
 
 Parked work, each with what would settle it, is in [TODO.md](TODO.md).
 
@@ -740,6 +903,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). The main rules:
 
 ## 📄 License
 
-**MIT.** Copyright (c) 2026 Rahim Nathwani. See [LICENSE](LICENSE).
+**MIT.** Copyright (c) 2026 Rahim Nathwani, the author of showntell, which talktrack is forked from. See [LICENSE](LICENSE).
 
 Bundled libraries and downloaded models keep their own licences; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The optional `espeak` extra installs espeak-ng, which is GPL-3.0 and not installed by default.
